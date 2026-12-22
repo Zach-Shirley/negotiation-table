@@ -22,6 +22,7 @@ export function said(s, e, n) {
     case 'fact': return e.fact.a; case 'deny': return e.fact.deny || line(e.who, 'deny', v, n);
     case 'counter': if (!e.pack) return line(e.who, 'sore', v, n + e.who.length); return line(e.who, e.stuck ? 'stuck' : e.close ? 'near' : 'counter', v, n);
     case 'prefer': return line(e.who, e.even ? 'even' : e.close ? 'preferclose' : 'prefer', { n: e.pick ? 'second' : 'first' }, n);
+    case 'insult': case 'cold': return line(e.who, e.say, v, n) + (e.sore ? ' ' + line(e.who, 'start', v, n + e.who.length) : '');
     case 'yes': return line(e.who, s.over ? 'yes' : 'nod', v, n);
     default: return line(e.who, e.say, v, n);
   }
