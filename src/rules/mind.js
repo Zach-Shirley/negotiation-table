@@ -17,8 +17,7 @@ export function makeMind(who, part, pub, rep = {}) {
 }
 export const open = (pub) => pub.issues.map((i) => ({ ...i, options: i.options.filter((o) => (!o.hidden || pub.unlocked.includes(`${i.id}.${o.id}`)) && !(pub.lost || []).includes(`${i.id}.${o.id}`)) }));
 // What they are holding out for right now. People ask less of someone they trust and more of someone they don't. Never below their limit.
-// If somebody else is bidding, they won't take less than the other bid.
-export const asks = (P) => Math.max(P.floor || 0, P.limit + clamp(P.a * (1.22 - 0.44 * (P.trust / 100)), 0.03, 1) * (P.best - P.limit));
+export const asks = (P) => P.limit + clamp(P.a * (1.22 - 0.44 * (P.trust / 100)), 0.03, 1) * (P.best - P.limit);
 const mine = (P, pack) => worth(P.v, pack, P.links);
 // What they think a pack is worth to you, from 0 to 1.
 export const guess = (P, pack) => { let s = 0, t = 0; for (const i in pack) { s += P.w[i] * (P.o[i][pack[i]] ?? 0.5); t += P.w[i]; } return s / t; };
@@ -43,7 +42,7 @@ export function hearSilence(P, left) { P.quiet = (P.quiet || 0) + 1; const t = P
 // Nobody believes a last offer that comes first.
 export function hearThreat(P, pack, firm, turn = 9) { // "take it or I leave", about the pack on the table
   const u = pack ? mine(P, pack) : -1, c = clamp(cred(P) * (0.6 + firm * 0.12) * (P.bluffed ? 0.3 : 1) * Math.min(1, 0.45 + 0.11 * turn)); shift(P, -4 - 12 * P.n.pride);
-  if (u >= P.limit && u >= (P.floor || 0) && c > 0.35 && u >= P.limit + (asks(P) - P.limit) * (0.25 + 0.5 * P.n.pride + 0.35 * (1 - P.need)) * (1.25 - c)) { P.agreed.push({ ...pack }); return { say: 'yield', yes: true }; }
+  if (u >= P.limit && c > 0.35 && u >= P.limit + (asks(P) - P.limit) * (0.25 + 0.5 * P.n.pride + 0.35 * (1 - P.need)) * (1.25 - c)) { P.agreed.push({ ...pack }); return { say: 'yield', yes: true }; }
   if (P.n.pride > 0.6) P.a = clamp(P.a + 0.05); else ease(P, 0.09 * c * (1 - P.n.pride)); P.warned = true; return { say: u < P.limit ? 'cannot' : 'stand' };
 }
 export function hearBluffCalled(P) { P.warned = false; P.bluffed = true; shift(P, -5 * P.n.sharp); P.a = clamp(P.a + 0.04); }
@@ -68,7 +67,7 @@ function doubts(P, pack) { // you said it mattered, and you gave it away first
   let low = null, held = false; for (const i in pack) { const q = P.o[i][pack[i]] ?? 0.5, t = P.sus['told' + i]; if (t === 'high' && q < 0.4) low = i; else if (q > 0.8 && t !== 'high') held = true; }
   if (low && held && !P.sus['call' + low]) { P.sus['call' + low] = 1; shift(P, -14 * P.n.sharp); P.w[low] = Math.min(P.w[low], 0.8); return low; } return null;
 }
-export const takes = (P, pack, left) => { const u = mine(P, pack), T = asks(P); return u >= T - 0.5 || (left <= 0 && u >= (P.floor || 0) && u >= P.limit + (T - P.limit) * (0.3 + 0.45 * P.n.pride)); };
+export const takes = (P, pack, left) => { const u = mine(P, pack), T = asks(P); return u >= T - 0.5 || (left <= 0 && u >= P.limit + (T - P.limit) * (0.3 + 0.45 * P.n.pride)); };
 // Anyone who has said they'd sign something will still sign it, however annoyed they are by then.
 export function hearOffer(P, pub, pack, left, two) {
   if (!two && P.agreed.some((q) => same(q, pack))) return { say: 'yes', yes: true };
@@ -120,7 +119,15 @@ export function hearMirror(P, i) { const m = [...P.ids].sort((a, b) => swing(P.v
 // Somebody who writes the papers up themselves, with one line leaning their way, unless they've come to respect you.
 export function smallPrint(P, pack) { if (mood(P) === 'honest' || (P.fines || 0) >= 2) return null; let b = null, g = 3; for (const i in pack) { const ks = Object.keys(P.v[i]); for (const k of ks) { const d = P.v[i][k] - P.v[i][pack[i]]; if (d > g && Math.abs(ks.indexOf(k) - ks.indexOf(pack[i])) === 1) { g = d; b = { ...pack, [i]: k }; } } } return b; }
 export function hearRead(P, found) { if (!found) { shift(P, -1); return; } P.fines = (P.fines || 0) + 1; ease(P, 0.12); }
-export function setFloor(P, pack) { P.floor = Math.max(P.floor || 0, mine(P, pack)); }
+// A paper already signed. All they weigh is whether a change leaves them better off than the paper as it stands.
+const lack = (P, p, i) => Math.max(...Object.values(P.v[i])) - (P.v[i][p[i]] ?? 0);
+const wishFor = (P, now, not = []) => P.ids.filter((i) => !not.includes(i)).sort((a, b) => lack(P, now, b) - lack(P, now, a))[0];
+export const askWish = (P, now) => { const i = wishFor(P, now); shift(P, 2); return { say: 'wish', issue: i, level: 'high', top: topOption(P.v, i) }; };
+export function hearSwap(P, now, next) {
+  const gain = mine(P, next) - mine(P, now); if (gain >= 2) { shift(P, Math.min(7, 1 + gain / 4)); return { say: 'swapyes', yes: true }; }
+  const moved = P.ids.filter((i) => now[i] !== next[i]), lost = moved.map((i) => [i, P.v[i][now[i]] - P.v[i][next[i]]]).sort((a, b) => b[1] - a[1])[0]; shift(P, gain < -20 ? -4 : -1);
+  return lost[1] > 0 ? { say: 'swapno', sore: lost[0], wish: wishFor(P, now, moved) } : { say: 'swapflat', wish: wishFor(P, now, moved) };
+}
 export function refuseAnswer(P) { shift(P, -4); }
 export function nudge(P, e) { ease(P, e); }
 export const byHowMuch = (P, a, b) => Math.abs(mine(P, a) - mine(P, b));

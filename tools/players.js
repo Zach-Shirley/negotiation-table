@@ -1,5 +1,5 @@
 // Five ways to negotiate. Each uses only what a person at the table can see: their own values, what was said, and the offers.
-import { packs, same, swing, fits } from '../src/rules/deal.js';
+import { packs, same, swing, fits, changes } from '../src/rules/deal.js';
 import { act, seems, openIssues, live, refused, agreedTo, offersLeft, openPack } from '../src/rules/table.js';
 const ALL = (s) => { const k = [s.pub.unlocked.length, s.facts.length, s.pub.lost.length, s.cost, s.pub.changes].join(':'); if (s._k !== k) { s._k = k; s._all = packs(openIssues(s)).filter((p) => fits(s.pub, p)).map((p) => ({ p, u: seems(s, p) })).sort((a, b) => b.u - a.u); } return s._all; };
 // What you would guess they want, from public sense, what they told you and what they asked for.
@@ -18,7 +18,7 @@ const issues = (s) => s.pub.issues.map((i) => i.id), bySwing = (s) => issues(s).
 const span = (s, k) => s.you.limit + (ALL(s)[0].u - s.you.limit) * k;
 const facts = (s) => s.scn.parties.flatMap((p) => (p.facts || []).map((f) => ({ f, who: p.who })));
 function haggle(s, from, to, o = {}) { // slide from one ambition to another as time runs out
-  const n = (s.way.fade ? 5 : s.way.sea ? 6 : s.way.rival ? 5 : s.way.hush ? 7 : s.scn.turns) - (o.head || 0), k = Math.min(1, Math.max(0, (s.pub.turn - (o.head || 0)) / Math.max(1, n - 1))), floor = span(s, from + (to - from) * k ** (o.curve || 1)), t = offered(s);
+  const n = (s.way.fade ? 5 : s.way.sea ? 6 : s.way.hush ? 7 : s.scn.turns) - (o.head || 0), k = Math.min(1, Math.max(0, (s.pub.turn - (o.head || 0)) / Math.max(1, n - 1))), floor = span(s, from + (to - from) * k ** (o.curve || 1)), t = offered(s);
   if (t && t.u >= floor - 0.5) return { t: 'accept', to: t.id }; if (ending(s) && t && t.u > s.you.limit) return { t: 'accept', to: t.id };
   let pack = best(s, floor, o.trust), d = 0; while (!pack && d++ < 12) pack = best(s, floor - d * 3, o.trust); if (!pack || seems(s, pack) < s.you.limit) return t && t.u > s.you.limit ? { t: 'accept', to: t.id } : { t: 'wait' }; return { t: 'offer', pack };
 }
@@ -44,6 +44,8 @@ export const SHORTCUTS = {
 const LIAR = { bluffing: 1, aggressive: 1, ultimatum: 1 }, CAREFUL = { honest: 1, analytical: 1 };
 function special(s, style, m) {
   const w = s.way, P = live(s)[0], t = s.pub.theirs[P.id];
+  if (w.old) { const now = s.pub.deal, F = P.facts[0]; m.n = (m.n || 0) + 1; if (style in SHORTCUTS && m.n > 3) return { t: 'walk' }; if (CAREFUL[style] && !s.facts.length && (m.q = (m.q || 0) + 1) < 3) return { t: 'fact', fact: F.id }; if ((style === 'analytical' || style === 'soft') && !m.w) { m.w = 1; return { t: 'wish' }; } // change the paper a line or two at a time
+    const g = theirs(s, P.id, true), greedy = { honest: 0.5, analytical: 0.5, soft: 0.2, bluffing: 0.7 }[style] ?? 0.85, u0 = seems(s, now), g0 = g(now); let b = null, bs = -1e9; for (const { p, u } of ALL(s)) { const n = changes(now, p); if (n < 1 || n > 2 || u < u0 + 2 || s.nos.some((q) => same(q, p))) continue; const v = (u - u0) * greedy + (g(p) - g0) * 100 * (1 - greedy) - (g(p) < g0 ? 12 : 0); if (v > bs) { bs = v; b = p; } } return b ? { t: 'swap', pack: b } : { t: 'walk' }; }
   if (s.question) { const q = s.question, by = bySwing(s); if (q.kind === 'alt') return { t: 'answer', strength: style === 'bluffing' ? 0.9 : [0.15, 0.5, 0.9].reduce((a, b) => (Math.abs(b - s.you.alt) < Math.abs(a - s.you.alt) ? b : a)), no: style === 'aggressive' }; const real = q.kind === 'last' ? by[0] : by.at(-1); return { t: 'answer', issue: LIAR[style] ? (q.kind === 'last' ? by.at(-1) : by[1]) : real }; }
   if (w.mirror && !s.understood) { const K = s.known[P.id] || {}, hi = Object.keys(K).find((i) => K[i].level === 'high'), un = issues(s).filter((i) => !K[i]); if (hi) return { t: 'mirror', issue: hi }; if (CAREFUL[style] && un.length && (m.q = (m.q || 0) + 1) < 5) return m.q === 2 && !m.told0 ? ((m.told0 = 1), { t: 'tell', issue: bySwing(s)[0] }) : { t: 'ask', issue: un[0] }; m.tried ||= []; const g = issues(s).find((i) => !m.tried.includes(i)); m.tried.push(g); return { t: 'mirror', issue: g }; }
   if (w.piece) { if (style === 'walker' && m.i++ === 2) return { t: 'walk' }; if (style === 'nagging' && s.left > 7) return { t: 'wait' }; if (CAREFUL[style] && s.pub.turn < (style === 'honest' ? 3 : 4)) { if (s.pub.turn === 0) return { t: 'tell', issue: bySwing(s)[0] }; if (!s.facts.length && (m.df = (m.df || 0) + 1) < 3) return { t: 'fact', fact: P.facts[0].id }; } const L = s.pub.locked, rest = openIssues(s).filter((i) => !(i.id in L));
