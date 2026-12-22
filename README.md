@@ -43,7 +43,9 @@ Plain JavaScript modules: no build step and no dependencies. All art is drawn in
 - **Five ways of playing** (honest, aggressive, soft, bluffing, analytical) at every table, plus three attempts at shortcuts. None is best everywhere. In short: honest and analytical play do well on average, aggression wins big or gets thrown out, soft play gets friendly bad deals, and bluffing pays until people start comparing notes. Numbers are in [`reports/balance.md`](reports/balance.md).
 - **The page:** a script plays all sixteen tables to an ending with real button presses on a desktop, a phone and a sideways phone, and checks saving, reloading, damaged saves, button sizes and errors.
 
-**Not tested:** a physical phone, Safari, Firefox, screen readers, how it sounds to a person, and how hard it feels to people. The players in the reports are scripts. The length is an estimate of one and a half to two hours; nobody has timed it.
+The whole season also plays through in Firefox 148 and in WebKit 26.4 on Windows. That WebKit has no sound and is not Safari on an iPhone.
+
+**Not tested:** a physical phone, real Safari, screen readers, how it sounds to a person, and how hard it feels to people. The players in the reports are scripts. The length is an estimate of one and a half to two hours; nobody has timed it.
 
 ## Known limits
 
