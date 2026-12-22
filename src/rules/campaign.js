@@ -24,6 +24,6 @@ export function finish(st, s) {
   if (said) n.firm = cap(n.firm + (meant ? 1 : -1), -3, 3); // did you mean it when you said it was your last offer?
   const lies = s.minds.filter((P) => P.caught).length + (s.found || []).length; n.gossip = cap(n.gossip + lies * 1.5 - (lies ? 0 : 0.5), 0, 6);
   for (const l of s.lies) if (l.tell) n.tells[l.who] = 1;
-  if (!(scn.id in n.done)) n.order.push(scn.id); n.done[scn.id] = { deal: r.deal, how: r.how, you: Math.round(r.you), limit: scn.you.limit, e, lies };
+  if (!(scn.id in n.done)) n.order.push(scn.id); n.done[scn.id] = { deal: r.deal, how: r.how, you: Math.round(r.you), limit: s.you.limit, e, lies };
   if (scn.flag) Object.assign(n.flags, scn.flag(r.deal, s) || {}); return n;
 }

@@ -10,7 +10,7 @@ export function makeMind(who, part, pub, rep = {}) {
   const ids = pub.issues.map((i) => i.id), all = packs(open(pub)).map((p) => worth(part.v, p, part.links));
   const P = {
     id: who.id, n: who.nature, v: part.v, links: part.links || null, limit: part.limit, best: Math.max(...all), facts: part.facts || [], unlock: part.unlock || null, decoy: part.decoy || null, need: part.need ?? 0.5, altText: part.alt, heard: part.heard || null, knowsAlt: !!part.knowsAlt,
-    cold: 0, a: clamp(0.62 + who.nature.hard * 0.33 - (rep.firm || 0) * 0.05), trust: clamp((rep.trust ?? 45) + (part.mood || 0), 5, 95), debt: 0, called: false, sus: {}, alt: 0.5, bestSeen: -1, w: {}, o: {}, ids, gone: false,
+    cold: 0, agreed: [], a: clamp(0.62 + who.nature.hard * 0.33 - (rep.firm || 0) * 0.05), trust: clamp((rep.trust ?? 45) + (part.mood || 0), 5, 95), debt: 0, called: false, sus: {}, alt: 0.5, bestSeen: -1, w: {}, o: {}, ids, gone: false,
   };
   for (const i of pub.issues) { P.w[i.id] = 1; P.o[i.id] = Object.fromEntries(i.options.map((o, k) => [o.id, i.prior[k]])); }
   return P;
@@ -42,7 +42,7 @@ export function hearSilence(P, left) { P.quiet = (P.quiet || 0) + 1; const t = P
 // Nobody believes a last offer that comes first.
 export function hearThreat(P, pack, firm, turn = 9) { // "take it or I leave", about the pack on the table
   const u = pack ? mine(P, pack) : -1, c = clamp(cred(P) * (0.6 + firm * 0.12) * (P.bluffed ? 0.3 : 1) * Math.min(1, 0.45 + 0.11 * turn)); shift(P, -4 - 12 * P.n.pride);
-  if (u >= P.limit && c > 0.35 && u >= P.limit + (asks(P) - P.limit) * (0.25 + 0.5 * P.n.pride + 0.35 * (1 - P.need)) * (1.25 - c)) return { say: 'yield', yes: true };
+  if (u >= P.limit && c > 0.35 && u >= P.limit + (asks(P) - P.limit) * (0.25 + 0.5 * P.n.pride + 0.35 * (1 - P.need)) * (1.25 - c)) { P.agreed.push({ ...pack }); return { say: 'yield', yes: true }; }
   if (P.n.pride > 0.6) P.a = clamp(P.a + 0.05); else ease(P, 0.09 * c * (1 - P.n.pride)); P.warned = true; return { say: u < P.limit ? 'cannot' : 'stand' };
 }
 export function hearBluffCalled(P) { P.warned = false; P.bluffed = true; shift(P, -5 * P.n.sharp); P.a = clamp(P.a + 0.04); }
@@ -68,7 +68,9 @@ function doubts(P, pack) { // you said it mattered, and you gave it away first
   if (low && held && !P.sus['call' + low]) { P.sus['call' + low] = 1; shift(P, -14 * P.n.sharp); P.w[low] = Math.min(P.w[low], 0.8); return low; } return null;
 }
 export const takes = (P, pack, left) => { const u = mine(P, pack), T = asks(P); return u >= T - 0.5 || (left <= 0 && u >= P.limit + (T - P.limit) * (0.3 + 0.45 * P.n.pride)); };
+// Anyone who has said they'd sign something will still sign it, however annoyed they are by then.
 export function hearOffer(P, pub, pack, left, two) {
+  if (!two && P.agreed.some((q) => same(q, pack))) return { say: 'yes', yes: true };
   const u = mine(P, pack), prev = pub.yours[pub.yours.length - 1], span = P.best - P.limit; let say = 'counter'; if (P.warned) hearBluffCalled(P);
   learn(P, pack, prev); const broke = doubts(P, pack);
   const stale = pub.yours.some((q) => same(q, pack)); // the same offer again is not a move
@@ -79,9 +81,9 @@ export function hearOffer(P, pub, pack, left, two) {
   if (stale) { shift(P, -4 - 4 * P.n.pride); say = 'again'; }
   P.bestSeen = Math.max(P.bestSeen, u);
   if (P.trust < 12 && P.n.pride > 0.35 && u < P.limit) { P.gone = true; return { say: 'storm' }; } // they have had enough of you
-  if (!two && takes(P, pack, left)) return { say: 'yes', yes: true };
+  if (!two && takes(P, pack, left)) { P.agreed.push({ ...pack }); return { say: 'yes', yes: true }; }
   const sore = Object.keys(pack).map((i) => [i, Math.max(...Object.values(P.v[i])) - (P.v[i][pack[i]] ?? 0)]).sort((a, b) => b[1] - a[1]), lie = mood(P) === 'lie' && P.decoy && pack[P.decoy] !== topOption(P.v, P.decoy);
-  return { say: broke ? 'broke' : say, broke, sore: lie ? P.decoy : sore[0][0], false: lie && sore[0][0] !== P.decoy, tell: lie, near: u >= P.limit, close: u >= asks(P) - 6 };
+  return { say: broke ? 'broke' : say, broke, sore: lie ? P.decoy : sore[0][0], false: lie && sore[0][0] !== P.decoy, tell: lie && sore[0][0] !== P.decoy, near: u >= P.limit, close: u >= asks(P) - 6 };
 }
 // Everyone else at the table would sign. That is hard to sit through.
 export function hearRoom(P, share) { ease(P, 0.09 * share * (1 - P.n.pride * 0.5)); }
@@ -96,4 +98,8 @@ export function counter(P, pub, base) {
 export function anchor(P, pub) { const save = P.a; P.a = clamp(save + 0.08); const p = counter(P, pub, null); P.a = save; return p; }
 // You stand up to leave. Someone who needs this calls you back once, with something better.
 export function hearWalk(P, pub) { if (P.called || P.need < 0.45 || P.n.pride > 0.8 || P.a < 0.12) return { say: 'letgo' }; P.called = true; ease(P, P.a * (0.25 + 0.3 * P.need)); return { say: 'callback', pack: counter(P, pub, null) }; }
+// When they answer with an offer of their own, name something that offer actually changes.
+export function nameIt(P, from, to) { let b = null, g = 0; for (const i in to) { const d = (P.v[i][to[i]] ?? 0) - (P.v[i][from[i]] ?? 0); if (d > g) { g = d; b = i; } } return b; }
+// News from outside the room. It can change what they hold out for or how they feel, never their limit.
+export function hearNews(P, e) { if (e.ease?.[P.id]) ease(P, e.ease[P.id]); if (e.trust?.[P.id]) shift(P, e.trust[P.id]); }
 export { mine as mindWorth, swing };
