@@ -10,7 +10,7 @@ All players here are scripts, not people. They use only what a player can see.
 crane        108 deals   38 ok   7 edge | hones deal  50 t7 | aggre storm   0 t5 | soft deal  42 t6 | bluff deal  76 t7 | analy deal  42 t9
 hall         108 deals   43 ok   6 edge | hones deal  68 t7 | aggre broke   0 t2 | soft BAD   -3 t4 | bluff deal  34 t7 | analy deal  84 t6
 ferry        108 deals   33 ok   9 edge | hones deal  52 t7 | aggre deal  52 t7 | soft deal  26 t3 | bluff deal  52 t7 | analy deal  52 t7
-loan          81 deals   20 ok   6 edge | hones deal  61 t6 | aggre deal  74 t6 | soft deal  34 t5 | bluff deal  61 t7 | analy deal  61 t7
+loan          65 deals   14 ok   4 edge | hones deal  58 t7 | aggre deal   0 t6 | soft deal  43 t4 | bluff deal   0 t6 | analy deal  62 t8
 quarry        81 deals   24 ok   4 edge | hones deal  59 t4 | aggre BAD  -30 t4 | soft deal  50 t2 | bluff BAD  -59 t3 | analy deal  48 t5
 clinic       108 deals   43 ok   7 edge | hones deal  71 t8 | aggre deal  76 t8 | soft deal  51 t4 | bluff deal  71 t8 | analy deal  71 t7
 rooms         81 deals   42 ok   8 edge | hones deal  35 t10 | aggre deal  13 t10 | soft deal  13 t9 | bluff storm   0 t3 | analy deal   2 t10
@@ -23,11 +23,11 @@ fog          108 deals   38 ok   7 edge | hones deal  84 t11 | aggre deal  86 t8
 drawing       81 deals   29 ok   7 edge | hones deal  40 t11 | aggre storm   0 t7 | soft deal  35 t9 | bluff deal  68 t10 | analy deal  35 t11
 gale          81 deals   28 ok  10 edge | hones deal  65 t5 | aggre deal  93 t3 | soft deal  65 t3 | bluff deal  46 t10 | analy deal  65 t5
 harbour      324 deals  149 ok  27 edge | hones deal  67 t12 | aggre deal  85 t12 | soft deal  33 t12 | bluff deal  67 t11 | analy deal  67 t12
-honest      deals 100%  own share 55  bad 0  joint 95%  best in 6  trust 71
-aggressive  deals 75%  own share 29  bad 2  joint 91%  best in 7  trust 40
-soft        deals 100%  own share 22  bad 4  joint 91%  best in 0  trust 70
-bluffing    deals 94%  own share 32  bad 3  joint 89%  best in 5  trust 52
-analytical  deals 100%  own share 50  bad 0  joint 93%  best in 4  trust 67
+honest      deals 100%  own share 55  bad 0  joint 95%  best in 6  trust 70
+aggressive  deals 75%  own share 24  bad 2  joint 91%  best in 6  trust 41
+soft        deals 100%  own share 23  bad 4  joint 91%  best in 0  trust 71
+bluffing    deals 94%  own share 28  bad 3  joint 89%  best in 5  trust 52
+analytical  deals 100%  own share 50  bad 0  joint 93%  best in 5  trust 67
 ```
 
 ## 600 random one-to-one deals with random people
@@ -61,12 +61,12 @@ sharp low   hones 56  aggre 45  soft 41  bluff 50  analy 58  ultim 23  naggi 45 
 
 ```
 honest      share  53 deals 15.0 bad 0.0 trust 80 gossip 0.0 | purse 5.7 wall 9.5 people 6.7 freedom 6.0 | kept 60
-aggressive  share  26 deals 11.3 bad 3.0 trust 43 gossip 0.0 | purse 9.0 wall 1.0 people 4.8 freedom 3.3 | lost 30, higher 30
-soft        share  27 deals 16.0 bad 3.0 trust 84 gossip 0.0 | purse 3.0 wall 7.0 people 7.0 freedom 3.0 | company 60
-bluffing    share  27 deals 13.1 bad 3.0 trust 40 gossip 6.0 | purse 7.6 wall 3.3 people 1.8 freedom 4.1 | lost 47, hollow 4, shared 9
-analytical  share  54 deals 16.0 bad 0.0 trust 80 gossip 0.0 | purse 6.1 wall 9.0 people 7.0 freedom 6.0 | kept 60
-mixed       share  39 deals 15.0 bad 1.9 trust 68 gossip 1.5 | purse 6.0 wall 6.4 people 6.7 freedom 3.9 | higher 16, lost 8, shared 12, company 16, kept 8
-{ kept: 128, lost: 85, higher: 46, company: 76, hollow: 4, shared: 21 }
+aggressive  share  24 deals 11.2 bad 3.0 trust 44 gossip 0.0 | purse 7.9 wall 1.0 people 4.7 freedom 3.3 | lost 34, higher 26
+soft        share  28 deals 16.0 bad 3.0 trust 84 gossip 0.0 | purse 3.0 wall 7.0 people 7.0 freedom 3.0 | company 60
+bluffing    share  23 deals 13.1 bad 3.0 trust 40 gossip 6.0 | purse 6.6 wall 3.3 people 1.8 freedom 4.1 | lost 47, hollow 4, shared 9
+analytical  share  55 deals 16.0 bad 0.0 trust 80 gossip 0.0 | purse 5.0 wall 9.0 people 7.0 freedom 6.1 | kept 59, company 1
+mixed       share  37 deals 15.0 bad 1.9 trust 68 gossip 1.5 | purse 5.3 wall 6.4 people 6.7 freedom 3.9 | higher 16, shared 12, company 16, kept 8, lost 8
+{ kept: 127, lost: 89, higher: 42, company: 77, hollow: 4, shared: 21 }
 ```
 
 Made with `node tools/measure.js`, `node tools/random.js 600` and `node tools/seasons.js 60`.

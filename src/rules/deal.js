@@ -6,6 +6,9 @@ export function worth(v, pack, links) {
   if (links) for (const l of links) { let ok = true; for (const i in l.when) if (pack[i] !== l.when[i]) { ok = false; break; } if (ok) s += l.add; }
   return s;
 }
+// A printed form can only be altered in so many places.
+export const changes = (form, p) => Object.keys(form).filter((i) => p[i] && p[i] !== form[i]).length;
+export const fits = (pub, p) => !pub.form || changes(pub.form, p) <= pub.changes;
 export const same = (a, b) => !!a && !!b && Object.keys(a).every((k) => a[k] === b[k]);
 // How much an issue can move someone: the gap between their best and worst option.
 export const swing = (v, i) => { const x = Object.values(v[i] || { a: 0 }); return Math.max(...x) - Math.min(...x); };

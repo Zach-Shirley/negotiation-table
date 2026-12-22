@@ -4,7 +4,7 @@ import * as T from './tableview.js'; import { reviewView, seals } from './review
 const KEY = 'negotiation-table:v1', app = document.getElementById('app'), over = document.getElementById('over'), B = T.B, byId = Object.fromEntries(SCENES.map((s) => [s.id, s]));
 let save = { st: fresh(), cur: null, set: { vol: 0.7, mute: false }, seals: {}, began: false }, S = null, ui = {}, screen = 'title', sel = null;
 try { const x = JSON.parse(localStorage.getItem(KEY)); if (x?.st) save = { ...save, ...x, st: { ...fresh(), ...x.st }, set: { ...save.set, ...x.set } }; } catch { /* a broken save starts afresh */ }
-const RULES = 2; // a table left half-played under older rules starts again
+const RULES = 3; // a table left half-played under older rules starts again
 if (save.cur && (!byId[save.cur.id] || !save.cur.st || save.cur.r !== RULES)) save.cur = null;
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* private window: play on without saving */ } };
 const actNow = () => { for (const a of ACTS) if (SCENES.some((s) => s.act === a.n && !(s.id in save.st.done))) return a.n; return ACTS.length + 1; };
@@ -30,7 +30,7 @@ function sit(id) { S = start(id === save.cur?.id ? save.cur.st : save.st, byId[i
 const SFX = { ask: 'tap', alt: 'tap', fact: 'tap', tell: 'tap', bluff: 'tap', claimalt: 'tap', wait: 'tick', offer: 'offer', two: 'offer', final: 'bad', walk: 'chair', accept: 'offer', piece: 'offer', read: 'paper', sure: 'tap', mirror: 'tap', answer: 'tap', call: 'chair' };
 function move(m) {
   const n = S.log.length; m = { to: ui.to, ...m }; act(S, m); save.cur.moves.push(m); ui.panel = ''; const said = S.log.slice(n).map((e) => e.say); snd.play(SFX[m.t]);
-  Object.assign(ui.pack, S.pub.locked); for (const i of T.openIssues(S)) if (!i.options.some((o) => o.id === ui.pack[i.id])) ui.pack = { ...ui.pack, [i.id]: i.options[Math.min(1, i.options.length - 1)].id }; if (m.t === 'piece') { ui.piece = null; const l = S.log.filter((e) => e.say === 'pieceback').pop(); if (l && l.turn >= S.pub.turn - 1 && !(l.issue in S.pub.locked)) { ui.pack = { ...ui.pack, [l.issue]: l.option }; ui.piece = l.issue; } }
+  Object.assign(ui.pack, S.pub.locked); for (const i of T.openIssues(S)) if (ui.pack[i.id] && !i.options.some((o) => o.id === ui.pack[i.id])) ui.pack = { ...ui.pack, [i.id]: i.options[Math.min(1, i.options.length - 1)].id }; if (m.t === 'piece') { ui.piece = null; const l = S.log.filter((e) => e.say === 'pieceback').pop(); if (l && l.turn >= S.pub.turn - 1 && !(l.issue in S.pub.locked)) { ui.pack = { ...ui.pack, [l.issue]: l.option }; ui.piece = l.issue; } }
   if (m.to !== ui.to && S.way.shuttle && T.live(S).some((P) => P.id === m.to)) ui.to = m.to; if (S.minds.find((P) => P.id === ui.to)?.gone) ui.to = T.live(S)[0]?.id || ui.to; save.cur.pack = ui.pack; store();
   const after = S.over ? (S.result.deal ? 'deal' : 'slam') : said.some((x) => ['insult', 'cold', 'caught', 'storm', 'broke', 'fine', 'misread', 'cannotreally'].includes(x)) ? 'bad' : said.some((x) => ['heard', 'yes', 'yield', 'altpity', 'settled', 'understood', 'manage', 'clean'].includes(x)) ? 'good' : S.left <= 3 ? 'tick' : ''; setTimeout(() => snd.play(after), 260); draw(); if (innerWidth < 900) scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }

@@ -1,5 +1,5 @@
 // One meeting. Holds the only copy of both sides' private facts and hands each mind just its own.
-import { packs, worth, same, level, topOption } from './deal.js';
+import { packs, fits, changes, worth, same, level, topOption } from './deal.js';
 import { makeRng } from './rng.js';
 import * as M from './mind.js';
 export function openTable(scn, cast, rep = {}, seed = 1) {
@@ -10,17 +10,17 @@ export function openTable(scn, cast, rep = {}, seed = 1) {
   s.minds = scn.parties.map((p) => M.makeMind(cast[p.who], p, pub, { trust: rep.trust?.[p.who], firm: rep.firm }));
   for (const P of s.minds) if (cast[P.id].nature.hard > 0.55 || scn.parties.find((p) => p.who === P.id).opens) { if (s.minds.length === 1 && !s.way.piece) { pub.theirs[P.id] = M.anchor(P, pub); note(s, P, { say: 'open', pack: pub.theirs[P.id] }); written(s, P); } }
   for (const P of s.minds) s.heardBy[P.id] = []; if (s.way.questions?.[0]) s.question = s.way.questions[0];
+  if (s.way.form) { pub.form = s.way.form; pub.changes = 0; for (const P of s.minds) { pub.theirs[P.id] = { ...pub.form }; const e = s.log.find((x) => x.say === 'open'); if (e) e.pack = pub.theirs[P.id]; } }
   mark(s); return s;
 }
 // What was put on paper, when that isn't quite what was said.
 function written(s, P) { if (s.way.paper) s.fine[P.id] = pubTheirs(s, P) && M.smallPrint(P, pubTheirs(s, P)); }
 const pub = (s) => s.pub;
 const pubTheirs = (s, P) => s.pub.theirs[P.id];
-export const openPack = (s, p) => openIssues(s).every((i) => i.options.some((o) => o.id === p?.[i.id]));
+export const openPack = (s, p) => !!p && fits(s.pub, p) && openIssues(s).every((i) => i.options.some((o) => o.id === p?.[i.id]));
 const view = (s, P) => (s.way.shuttle ? { ...s.pub, yours: s.heardBy[P.id] } : s.pub);
 export const refused = (s, id, p) => (s.way.shuttle ? s.heardBy[id] : s.pub.yours).some((q) => same(q, p)) && !(s.way.shuttle && mind(s, id).agreed.some((q) => same(q, p)));
 export const offersLeft = (s) => (s.way.offers ? s.way.offers - s.used : Infinity);
-export const asksLeft = (s) => (s.way.questions ? (s.earned || 0) - (s.spent || 0) : Infinity);
 export const agreedTo = (s, id, p) => mind(s, id).agreed.some((q) => same(q, p));
 const mark = (s) => s.trust.push(Object.fromEntries(s.minds.map((P) => [P.id, Math.round(P.trust)])));
 const mind = (s, id) => s.minds.find((P) => P.id === id) || s.minds[0];
@@ -48,9 +48,9 @@ export function act(s, m) {
   if (s.over) return; const P = mind(s, m.to), pub = s.pub, w = s.way, deals = ['offer', 'two', 'final', 'accept'].includes(m.t);
   // Some people do business their own way, and some moves aren't possible with them.
   if (m.t === 'answer') { if (s.question) answer(s, P, m); return s; }
-  if (m.t !== 'walk' && (s.question || (w.mirror && !s.understood && deals) || (w.piece && deals) || (w.point && m.t === 'ask') || (offersLeft(s) < 1 && deals && m.t !== 'accept') || (['ask', 'alt', 'fact'].includes(m.t) && asksLeft(s) < 1))) return s;
+  if (m.t !== 'walk' && (s.question || (w.mirror && !s.understood && deals) || (w.piece && deals) || (w.point && m.t === 'ask') || (offersLeft(s) < 1 && deals && m.t !== 'accept'))) return s;
   if (['offer', 'final'].includes(m.t) && !openPack(s, m.pack)) return s; if (m.t === 'two' && !(openPack(s, m.a) && openPack(s, m.b))) return s; if (m.t === 'accept' && !pub.theirs[P.id]) return s; if (m.t === 'read' && !(w.paper && pub.theirs[P.id])) return s; if (m.t === 'sure' && !(w.kind && s.word)) return s; if (m.t === 'mirror' && (!w.mirror || s.understood)) return s; if (m.t === 'piece' && (!w.piece || m.issue in pub.locked || !pub.issues.find((i) => i.id === m.issue)?.options.some((o) => o.id === m.option))) return s; if (m.t === 'call' && (!w.allies || s.allies.length >= w.allies || !s.friends.includes(m.who) || s.allies.includes(m.who))) return s;
-  if (['ask', 'alt', 'fact'].includes(m.t)) s.spent = (s.spent || 0) + 1; s.pending = false; if (deals && m.t !== 'accept') s.used++; if (w.shuttle && deals) { errand(s, P, m); if (!s.over) gone(s); if (!s.over) spend(s); return s; }
+  s.pending = false; if (deals && m.t !== 'accept') s.used++; if (w.shuttle && deals) { errand(s, P, m); if (!s.over) gone(s); if (!s.over) spend(s); return s; }
   if (m.t !== 'offer' && m.t !== 'two' && m.t !== 'final' && m.t !== 'accept' && m.t !== 'walk') { const w = live(s).find((q) => q.warned); if (w) M.hearBluffCalled(w); }
   switch (m.t) {
     case 'ask': { you(s, { say: 'ask', issue: m.issue, to: P.id }); const r = M.askIssue(P, pub, m.issue); if (r.unlock) pub.unlocked.push(`${r.unlock.issue}.${r.unlock.option}`); note(s, P, r); if (r.say === 'claim') (s.known[P.id] ||= {})[m.issue] = { level: r.level, top: r.top, tell: !!r.tell }; break; }
@@ -101,15 +101,15 @@ function bumped(s, P) {
 function answer(s, P, m) {
   const q = s.question; s.question = null; you(s, { say: 'answer', q: q.kind, issue: m.issue, strength: m.strength, no: !!m.no, to: P.id, false: q.kind === 'alt' ? m.strength > s.you.alt + 0.2 : !m.no && yourLevel(s, m.issue) !== (q.kind === 'last' ? 'high' : 'low') });
   if (m.no) { M.refuseAnswer(P); note(s, P, { say: 'noted' }); return bumped(s, P); }
-  s.earned = (s.earned || 0) + 1;
   if (q.kind === 'alt') { const k = P.knowsAlt; P.knowsAlt = true; const r = M.hearAlt(P, m.strength, s.you.alt); P.knowsAlt = k; note(s, P, r); } else note(s, P, { ...M.hearPriority(P, m.issue, q.kind === 'last' ? 'high' : 'low', topOption(s.you.v, m.issue)), say: q.kind === 'last' ? 'heardlast' : 'heardfirst' });
+  const last = s.log.at(-1); if (s.pub.form && last.say !== 'caught') last.earn = ++s.pub.changes; // the truth buys a change to the form
   bumped(s, P);
 }
 
 // ---------------------------------------------------------------- afterwards
 // Every possible deal, the ones nobody could improve without hurting someone, and where yours landed.
 export function review(s) {
-  const ids = s.minds.map((P) => P.id), all = packs(s.pub.issues).map((p) => ({ p, y: trueWorth(s, p), t: ids.map((id) => M.mindWorth(mind(s, id), p)) }));
+  const ids = s.minds.map((P) => P.id), lines = s.pub.form ? s.way.questions.length : 0, all = packs(s.pub.issues).filter((p) => !lines || changes(s.pub.form, p) <= lines).map((p) => ({ p, y: trueWorth(s, p), t: ids.map((id) => M.mindWorth(mind(s, id), p)) }));
   const rule = s.scn.rule || {}, ok = all.filter((d) => { const yes = Object.fromEntries(ids.map((id, k) => [id, d.t[k] >= mind(s, id).limit])); return enough(s, yes) && d.y >= s.you.limit; });
   const better = (a, b) => a.y >= b.y && a.t.every((v, k) => v >= b.t[k]) && (a.y > b.y + 1e-9 || a.t.some((v, k) => v > b.t[k] + 1e-9));
   const edge = ok.filter((d) => !ok.some((e) => better(e, d))), r = s.result, at = r.deal && all.find((d) => same(d.p, r.deal));

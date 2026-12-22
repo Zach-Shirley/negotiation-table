@@ -1,7 +1,7 @@
 // How the person across the table thinks.
 // Everything here works from two things only: the character's own private facts (P) and what has been said out loud (pub).
 // The player's private values are never passed in. tests/mind.test.js proves it by swapping them.
-import { packs, worth, same, swing, topOption, level } from './deal.js';
+import { fits, packs, worth, same, swing, topOption, level } from './deal.js';
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 export const TRUTH = 0.57; // how open someone must feel before they answer straight
 
@@ -92,7 +92,7 @@ export function compare(P, a, b) { const x = mine(P, a), y = mine(P, b); return 
 // Their own proposal: among packs good enough for them, the one they believe you would like most. Greedier people lean back towards themselves.
 // In company they change as little as they can of what the others have already heard.
 export function counter(P, pub, base) {
-  const T = asks(P), last = pub.theirs[P.id]; let best = null, bs = -1e9; const all = packs(open(pub));
+  const T = asks(P), last = pub.theirs[P.id]; let best = null, bs = -1e9; const all = packs(open(pub)).filter((p) => fits(pub, p));
   for (const p of all) { const u = mine(P, p); if (u < T - 0.5 || (base && pub.yours.some((q) => same(q, p)))) continue; let s = guess(P, p) * 100 * (1 - P.n.greed * 0.45) + u * P.n.greed * 0.45; if (base) for (const i in p) if (p[i] !== base[i]) s -= 14; if (last && same(p, last)) s += 1; if (s > bs) { bs = s; best = p; } }
   return best || last;
 }

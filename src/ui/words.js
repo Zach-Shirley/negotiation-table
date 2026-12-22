@@ -33,7 +33,7 @@ export function said(s, e, n) {
     default: return line(e.who, e.say, v, n);
   }
 }
-export function cue(e, n) { if (e.tell) return gesture(e.who, true); if (['claim', 'alt', 'fact', 'deny', 'dodgefact', 'doubt'].includes(e.say) || (e.say === 'counter' && n % 3 === 0)) return gesture(e.who, false, n); return ''; }
+export function cue(e, n) { if (e.stuck) return ''; if (e.tell) return gesture(e.who, true); if (['claim', 'alt', 'fact', 'deny', 'dodgefact', 'doubt'].includes(e.say) || (e.say === 'counter' && n % 3 === 0)) return gesture(e.who, false, n); return ''; }
 export const MOOD = { heard: 'warm', doubt: 'wary', caught: 'angry', altworry: 'worried', altpity: 'warm', altshrug: 'calm', fill: 'think', wait: 'calm', yield: 'worried', cannot: 'angry', stand: 'wary', dodge: 'wary', claim: 'calm', alt: 'calm', fact: 'think', deny: 'away', dodgefact: 'wary', counter: 'think', insult: 'angry', again: 'wary', cold: 'angry', storm: 'angry', broke: 'wary', yes: 'smile', shake: 'smile', prefer: 'think', letgo: 'calm', callback: 'worried', outvoted: 'angry', open: 'calm', manage: 'think', cannotreally: 'worried', clean: 'smile', understood: 'warm', misread: 'wary', toldyou: 'think', settled: 'warm', pieceback: 'think', pieceno: 'wary', noted: 'wary', heardlast: 'calm', heardfirst: 'warm', no: 'calm', nearly: 'think' };
 export const moodOf = (e) => (e.tell ? 'away' : e.say === 'insult' && CAST[e.who].nature.pride < 0.6 ? 'wary' : e.say === 'cannot' && CAST[e.who].nature.pride < 0.5 ? 'worried' : MOOD[e.say] || 'calm');
 export const tellOf = (id) => VOICE[id].tell;
