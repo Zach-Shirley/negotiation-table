@@ -1,0 +1,15 @@
+// Random one-to-one deals with every kind of person, to see whether any one way of negotiating always wins.
+//   node tools/random.js [deals] [seed]
+import { openTable, review } from '../src/rules/table.js'; import { PLAYERS, SHORTCUTS, playOut } from './players.js'; import { makeRng } from '../src/rules/rng.js'; import { packs, worth } from '../src/rules/deal.js';
+const [N = 200, seed = 1] = process.argv.slice(2).map(Number), r = makeRng(seed), T = {}, by = {};
+export function randomScene(r) {
+  const n = 4 + (r() < 0.4), ids = 'abcde'.slice(0, n).split(''), share = (k) => { const w = ids.map(() => 0.3 + r() ** 1.6 * 2), t = w.reduce((a, b) => a + b, 0); return w.map((x) => (100 * x) / t); }, A = share(), B = share();
+  const issues = ids.map((id) => { const k = 3 + (r() < 0.5); return { id, name: id, prior: Array.from({ length: k }, (_, j) => j / (k - 1)), options: Array.from({ length: k }, (_, j) => ({ id: 'o' + j, name: 'o' + j })) }; });
+  const val = (w, up) => Object.fromEntries(issues.map((i, q) => { const k = i.options.length, dir = r() < 0.12 ? !up : up, bend = 0.6 + r() * 0.9; return [i.id, Object.fromEntries(i.options.map((o, j) => [o.id, Math.round(w[q] * ((dir ? j : k - 1 - j) / (k - 1)) ** bend)]))]; }));
+  const nat = { hard: r(), open: r(), bluff: r(), sharp: r(), pride: r(), give: 0.3 + r() * 0.6, drift: 0.01 + r() * 0.03, talker: r(), greed: r() * 0.8 };
+  return { cast: { x: { id: 'x', name: 'X', nature: nat } }, scn: { id: 'r', turns: 9 + ((r() * 5) | 0), issues, you: { v: val(A, true), limit: 32 + r() * 22, altStrength: r() }, parties: [{ who: 'x', v: val(B, false), limit: 32 + r() * 22, need: r(), knowsAlt: r() < 0.35, decoy: ids[(r() * n) | 0], opens: r() < 0.4 }] } };
+}
+let used = 0; while (used < N) { const { cast, scn } = randomScene(r), res = {}; for (const st in { ...PLAYERS, ...SHORTCUTS }) { const s = playOut(openTable(scn, cast, {}, 1), st), v = review(s); if (v.ok.length < 4) break; res[st] = { sh: v.share, d: !!s.result.deal, j: v.joint, t: s.result.trust.x, turns: s.pub.turn, how: s.result.how }; } if (Object.keys(res).length < 8) continue; used++;
+  const m = Math.max(...Object.values(res).map((x) => x.sh)); for (const st in res) { const x = res[st], t = (T[st] ||= { n: 0, sh: 0, d: 0, j: 0, t: 0, b: 0, k: 0 }); t.n++; t.sh += x.sh; t.d += +x.d; t.j += x.j; t.t += x.t; t.k += x.turns; if (x.sh >= m - 0.01 && m > 0) t.b++; const n = cast.x.nature; for (const k of ['pride', 'sharp', 'open', 'hard', 'greed']) { const key = `${k} ${n[k] > 0.6 ? 'high' : n[k] < 0.4 ? 'low' : ''}`; if (!key.endsWith(' ')) { const q = ((by[key] ||= {})[st] ||= [0, 0]); q[0]++; q[1] += x.sh; } } } }
+for (const st in T) { const t = T[st]; console.log(`${st.padEnd(11)} own ${((100 * t.sh) / t.n).toFixed(0)}  deals ${((100 * t.d) / t.n).toFixed(0)}%  of the joint best ${((100 * t.j) / Math.max(1, t.d)).toFixed(0)}%  trust ${(t.t / t.n).toFixed(0)}  best in ${((100 * t.b) / t.n).toFixed(0)}%  turns ${(t.k / t.n).toFixed(1)}`); }
+for (const k of Object.keys(by).sort()) console.log(k.padEnd(11), Object.entries(by[k]).map(([s, q]) => `${s.slice(0, 5)} ${((100 * q[1]) / q[0]).toFixed(0)}`).join('  '));
