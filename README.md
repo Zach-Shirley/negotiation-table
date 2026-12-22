@@ -9,6 +9,7 @@ A game about reading people and making deals. A storm has taken the sea wall at 
 ## What it is
 
 - Sixteen negotiations across one winter, from a crane rental to a missing boat in the fog, a four-way council vote and an offer for the whole harbour.
+- After the first, every negotiation has its own rule. The baker says yes to things she can't afford. The ferry pilot settles one term at a time and the order matters. The banker asks the questions. The quarry has another bidder. The doctor won't look at an offer until you can say what she needs. A crew and an owner won't sit in the same room, so you carry terms between them. In the storm, options disappear while you talk.
 - Fifteen people. Each has private priorities, a walk-away line, something they'd rather not mention and their own way of talking. Some of them mislead you. Each has one small habit that gives it away.
 - Every deal has several linked parts. You see what each part is worth to you, never what it's worth to them. Some deals suit everyone. Some look fine and are quietly terrible.
 - Ask, tell the truth, bluff, make a first offer, bundle terms, show two offers at once, wait, give a last offer, or leave.
@@ -28,7 +29,7 @@ Any static file server works. With Node 20 or later:
 
 ```
 npm start      # http://localhost:8391
-npm test       # rules tests, about ten seconds
+npm test       # rules tests, about fifteen seconds
 ```
 
 Plain JavaScript modules: no build step and no dependencies. All art is drawn in code and all sound is made in the browser.
@@ -36,6 +37,8 @@ Plain JavaScript modules: no build step and no dependencies. All art is drawn in
 ## What was tested
 
 - **Fairness:** a test swaps your private numbers and checks that everyone at every table behaves identically. Another checks that nobody's limit moves and nobody signs below it, across several hundred games.
+- **Each table's own rule** has a test, and no two tables may share one.
+- **Group tables:** played from 60 different starting moods each to check that there are enough moves to finish.
 - **The review's sums:** recalculated by separate code for every table and compared.
 - **Five ways of playing** (honest, aggressive, soft, bluffing, analytical) at every table, plus three attempts at shortcuts. None is best everywhere. In short: honest and analytical play do well on average, aggression wins big or gets thrown out, soft play gets friendly bad deals, and bluffing pays until people start comparing notes. Numbers are in [`reports/balance.md`](reports/balance.md).
 - **The page:** a script plays all sixteen tables to an ending with real button presses on a desktop, a phone and a sideways phone, and checks saving, reloading, damaged saves, button sizes and errors.

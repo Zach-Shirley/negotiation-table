@@ -20,6 +20,7 @@ export const openPack = (s, p) => openIssues(s).every((i) => i.options.some((o) 
 const view = (s, P) => (s.way.shuttle ? { ...s.pub, yours: s.heardBy[P.id] } : s.pub);
 export const refused = (s, id, p) => (s.way.shuttle ? s.heardBy[id] : s.pub.yours).some((q) => same(q, p)) && !(s.way.shuttle && mind(s, id).agreed.some((q) => same(q, p)));
 export const offersLeft = (s) => (s.way.offers ? s.way.offers - s.used : Infinity);
+export const asksLeft = (s) => (s.way.questions ? (s.earned || 0) - (s.spent || 0) : Infinity);
 export const agreedTo = (s, id, p) => mind(s, id).agreed.some((q) => same(q, p));
 const mark = (s) => s.trust.push(Object.fromEntries(s.minds.map((P) => [P.id, Math.round(P.trust)])));
 const mind = (s, id) => s.minds.find((P) => P.id === id) || s.minds[0];
@@ -47,9 +48,9 @@ export function act(s, m) {
   if (s.over) return; const P = mind(s, m.to), pub = s.pub, w = s.way, deals = ['offer', 'two', 'final', 'accept'].includes(m.t);
   // Some people do business their own way, and some moves aren't possible with them.
   if (m.t === 'answer') { if (s.question) answer(s, P, m); return s; }
-  if (m.t !== 'walk' && (s.question || (w.mirror && !s.understood && deals) || (w.piece && deals) || (w.point && m.t === 'ask') || (offersLeft(s) < 1 && deals && m.t !== 'accept'))) return s;
+  if (m.t !== 'walk' && (s.question || (w.mirror && !s.understood && deals) || (w.piece && deals) || (w.point && m.t === 'ask') || (offersLeft(s) < 1 && deals && m.t !== 'accept') || (['ask', 'alt', 'fact'].includes(m.t) && asksLeft(s) < 1))) return s;
   if (['offer', 'final'].includes(m.t) && !openPack(s, m.pack)) return s; if (m.t === 'two' && !(openPack(s, m.a) && openPack(s, m.b))) return s; if (m.t === 'accept' && !pub.theirs[P.id]) return s; if (m.t === 'read' && !(w.paper && pub.theirs[P.id])) return s; if (m.t === 'sure' && !(w.kind && s.word)) return s; if (m.t === 'mirror' && (!w.mirror || s.understood)) return s; if (m.t === 'piece' && (!w.piece || m.issue in pub.locked || !pub.issues.find((i) => i.id === m.issue)?.options.some((o) => o.id === m.option))) return s; if (m.t === 'call' && (!w.allies || s.allies.length >= w.allies || !s.friends.includes(m.who) || s.allies.includes(m.who))) return s;
-  s.pending = false; if (deals && m.t !== 'accept') s.used++; if (w.shuttle && deals) { errand(s, P, m); if (!s.over) gone(s); if (!s.over) spend(s); return s; }
+  if (['ask', 'alt', 'fact'].includes(m.t)) s.spent = (s.spent || 0) + 1; s.pending = false; if (deals && m.t !== 'accept') s.used++; if (w.shuttle && deals) { errand(s, P, m); if (!s.over) gone(s); if (!s.over) spend(s); return s; }
   if (m.t !== 'offer' && m.t !== 'two' && m.t !== 'final' && m.t !== 'accept' && m.t !== 'walk') { const w = live(s).find((q) => q.warned); if (w) M.hearBluffCalled(w); }
   switch (m.t) {
     case 'ask': { you(s, { say: 'ask', issue: m.issue, to: P.id }); const r = M.askIssue(P, pub, m.issue); if (r.unlock) pub.unlocked.push(`${r.unlock.issue}.${r.unlock.option}`); note(s, P, r); if (r.say === 'claim') (s.known[P.id] ||= {})[m.issue] = { level: r.level, top: r.top, tell: !!r.tell }; break; }
@@ -74,7 +75,7 @@ export function act(s, m) {
       if (s.minds.length > 1) { const L = live(s), y = L.filter((Q) => got[Q.id].yes).length; for (const Q of L) if (!got[Q.id].yes) M.hearRoom(Q, 0.4 + (0.6 * y) / Math.max(1, L.length - 1)); }
       for (const Q of live(s)) { const r = got[Q.id]; if (!r.yes && s.left > 1) { if (!worst || M.mindWorth(Q, pack) - M.asks(Q) < worst.d) worst = { Q, d: M.mindWorth(Q, pack) - M.asks(Q) }; } }
       if (w.point) { for (const Q of live(s)) note(s, Q, { say: got[Q.id].close || got[Q.id].near ? 'nearly' : 'no' }); break; }
-      for (const Q of live(s)) { const r = got[Q.id]; if (worst && worst.Q === Q) { const c = M.counter(Q, pub, s.minds.length > 1 ? pack : null); if (c) { r.stuck = same(c, pub.theirs[Q.id]); pub.theirs[Q.id] = c; r.pack = c; if (!r.false) r.sore = M.nameIt(Q, pack, c) || r.sore; written(s, Q); } } else delete pub.theirs[Q.id]; note(s, Q, r); }
+      for (const Q of live(s)) { const r = got[Q.id]; if (worst && worst.Q === Q) { const c = M.counter(Q, pub, s.minds.length > 1 ? pack : null); if (c) { r.stuck = same(c, pub.theirs[Q.id]); pub.theirs[Q.id] = c; r.pack = c; if (!r.false) r.sore = M.nameIt(Q, pack, c) || r.sore; if (!r.false) r.small = level(Q.v, r.sore, Q.ids) === 'low'; written(s, Q); } } else delete pub.theirs[Q.id]; note(s, Q, r); }
       break; }
     case 'two': { you(s, { say: 'two', pack: m.a, other: m.b }); for (const Q of live(s)) { M.hearOffer(Q, pub, m.a, s.left - 1, true); const c = M.compare(Q, m.a, m.b), r = Q.gone ? { say: 'storm' } : { say: 'prefer', ...c, close: M.mindWorth(Q, c.pick ? m.b : m.a) >= M.asks(Q) - 6, much: w.point ? (M.byHowMuch(Q, m.a, m.b) > 14 ? 'far' : 'near') : null }; if (!Q.gone) note(s, Q, r); } pub.yours.push(m.a); break; }
     case 'accept': { const pack = pub.theirs[P.id]; if (!pack) return; you(s, { say: 'accept', pack }); s.yes = { [P.id]: true }; for (const Q of live(s)) if (Q !== P) { const r = M.hearOffer(Q, pub, pack, s.left - 1); s.yes[Q.id] = !!r.yes; if (r.say !== 'storm') note(s, Q, r.yes ? { say: 'yes' } : r); } pub.yours.push(pack); if (w.kind && M.mindWorth(P, pack) < P.limit) { s.broke = pack; s.yes = {}; note(s, P, { say: 'shake' }); end(s, null, 'broke'); break; } if (enough(s, s.yes)) { note(s, P, { say: 'shake' }); const f = s.fine[P.id]; if (f) s.unread = Object.keys(f).find((k) => f[k] !== pack[k]); end(s, f || pack, 'deal'); } break; }
@@ -92,12 +93,17 @@ function errand(s, P, m) {
   if (r.yes) { note(s, Q, { say: 'yes' }); if (enough(s, s.yes)) end(s, pack, 'deal'); return; }
   if (s.left > 1) { const c = M.counter(Q, u, pack); if (c) { r.stuck = same(c, pub.theirs[Q.id]); pub.theirs[Q.id] = c; Q.agreed.push({ ...c }); r.pack = c; if (!r.false) r.sore = M.nameIt(Q, pack, c) || r.sore; } } note(s, Q, r);
 }
+// Trust that moved because of an answer, kept apart from what your moves did.
+function bumped(s, P) {
+  const k = s.trust.length - 1, d = Math.round(P.trust) - s.trust[k][P.id]; (s.bump ||= {})[k] = d; s.log.findLast((e) => e.say === 'answer').d = d;
+}
 // They ask, you answer. It takes none of your moves, but it can't be put off.
 function answer(s, P, m) {
   const q = s.question; s.question = null; you(s, { say: 'answer', q: q.kind, issue: m.issue, strength: m.strength, no: !!m.no, to: P.id, false: q.kind === 'alt' ? m.strength > s.you.alt + 0.2 : !m.no && yourLevel(s, m.issue) !== (q.kind === 'last' ? 'high' : 'low') });
-  if (m.no) { M.refuseAnswer(P); note(s, P, { say: 'noted' }); return; }
+  if (m.no) { M.refuseAnswer(P); note(s, P, { say: 'noted' }); return bumped(s, P); }
+  s.earned = (s.earned || 0) + 1;
   if (q.kind === 'alt') { const k = P.knowsAlt; P.knowsAlt = true; const r = M.hearAlt(P, m.strength, s.you.alt); P.knowsAlt = k; note(s, P, r); } else note(s, P, { ...M.hearPriority(P, m.issue, q.kind === 'last' ? 'high' : 'low', topOption(s.you.v, m.issue)), say: q.kind === 'last' ? 'heardlast' : 'heardfirst' });
-  s.trust[s.trust.length - 1][P.id] = Math.round(P.trust);
+  bumped(s, P);
 }
 
 // ---------------------------------------------------------------- afterwards

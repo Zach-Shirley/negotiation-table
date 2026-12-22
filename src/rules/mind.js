@@ -112,7 +112,7 @@ export function askSure(P, pub, pack) { const u = mine(P, pack); P.debt++; shift
 const fair = (P) => P.limit + (asks(P) - P.limit) * 0.6;
 const reckon = (P, pub, i, o) => { const lock = { ...pub.locked, [i]: o }; let u = 0; const f = fair(P) / P.best; for (const k of P.ids) u += k in lock ? P.v[k][lock[k]] ?? 0 : Math.max(...Object.values(P.v[k])) * f; return u; };
 export function hearPiece(P, pub, i, o) {
-  const T = fair(P), last = Object.keys(pub.locked).length === P.ids.length - 1, ok = (x) => reckon(P, pub, i, x) >= (last ? Math.max(P.limit, T - 1.5) : T - 1.5); if (ok(o)) { const spare = reckon(P, pub, i, o) - T; if (spare > 4) shift(P, 5); return { say: 'settled', issue: i, option: o, yes: true, spare: spare > 4 }; }
+  const T = fair(P), last = Object.keys(pub.locked).length === P.ids.length - 1, ok = (x) => reckon(P, pub, i, x) >= (last ? Math.max(P.limit, T - 1.5) : T - 1.5); if (ok(o)) { const spare = reckon(P, pub, i, o) - T; if (spare > 4) shift(P, 5); return { say: 'settled', issue: i, option: o, yes: true, spare: spare > 4 && o === topOption(P.v, i) }; }
   ease(P, P.n.drift + 0.045); shift(P, -1); const opts = open(pub).find((x) => x.id === i).options, better = opts.filter((x) => ok(x.id)).sort((a, b) => P.o[i][b.id] - P.o[i][a.id])[0]; return { say: better ? 'pieceback' : 'pieceno', issue: i, option: better?.id };
 }
 // Do you know what they need most? They'll tell you soon enough if you don't.

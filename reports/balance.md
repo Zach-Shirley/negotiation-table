@@ -8,26 +8,26 @@ All players here are scripts, not people. They use only what a player can see.
 
 ```
 crane        108 deals   38 ok   7 edge | hones deal  50 t7 | aggre storm   0 t5 | soft deal  42 t6 | bluff deal  76 t7 | analy deal  42 t9
-hall         108 deals   43 ok   6 edge | hones deal  50 t6 | aggre deal  34 t7 | soft BAD   -3 t5 | bluff deal  13 t9 | analy deal  66 t6
-ferry        108 deals   33 ok   9 edge | hones deal  52 t8 | aggre storm   0 t4 | soft deal  26 t7 | bluff storm   0 t4 | analy deal  52 t9
-loan          81 deals   20 ok   6 edge | hones deal  61 t7 | aggre deal  76 t6 | soft deal  21 t6 | bluff deal  79 t4 | analy deal  61 t7
-quarry        81 deals   23 ok   4 edge | hones deal  48 t8 | aggre BAD  -30 t7 | soft BAD  -59 t2 | bluff deal   7 t5 | analy deal  59 t8
-clinic       108 deals   43 ok   7 edge | hones deal  51 t6 | aggre deal  71 t7 | soft deal  20 t6 | bluff deal  51 t7 | analy deal  51 t7
-rooms         81 deals   42 ok   8 edge | hones deal  37 t9 | aggre storm   0 t4 | soft deal  35 t6 | bluff storm   0 t3 | analy deal  38 t9
-pier          81 deals    7 ok   3 edge | hones deal  50 t10 | aggre deal  50 t10 | soft time   0 t11 | bluff BAD  -19 t10 | analy BAD  -119 t10
-strike       108 deals   43 ok  17 edge | hones time   0 t13 | aggre deal  58 t10 | soft deal  73 t12 | bluff deal  78 t10 | analy deal  73 t10
-crates        81 deals   26 ok   5 edge | hones deal  80 t7 | aggre deal  51 t7 | soft deal  46 t4 | bluff deal  51 t6 | analy deal  80 t5
-barley       108 deals   38 ok   6 edge | hones deal  58 t7 | aggre deal  13 t7 | soft BAD  -21 t3 | bluff deal  13 t6 | analy deal  58 t7
-vote         108 deals   63 ok  45 edge | hones deal  58 t7 | aggre deal  42 t11 | soft deal  65 t8 | bluff deal  58 t7 | analy deal  58 t11
-fog          108 deals   54 ok   9 edge | hones time   0 t9 | aggre deal  88 t4 | soft deal  74 t6 | bluff time   0 t9 | analy deal  27 t8
-drawing       81 deals   29 ok   7 edge | hones deal  40 t8 | aggre deal  68 t8 | soft deal  35 t7 | bluff deal  68 t8 | analy deal  40 t9
-gale          81 deals   28 ok  10 edge | hones deal  65 t5 | aggre deal  93 t4 | soft deal  24 t4 | bluff deal  65 t4 | analy deal  65 t5
-harbour      324 deals  149 ok  27 edge | hones deal  67 t11 | aggre deal  97 t9 | soft deal  31 t12 | bluff deal  67 t9 | analy deal  67 t10
-honest      deals 88%  own share 48  bad 0  joint 95%  best in 5  trust 67
-aggressive  deals 81%  own share 45  bad 1  joint 90%  best in 6  trust 34
-soft        deals 94%  own share 26  bad 3  joint 91%  best in 1  trust 68
-bluffing    deals 81%  own share 38  bad 1  joint 91%  best in 4  trust 45
-analytical  deals 100%  own share 45  bad 1  joint 94%  best in 6  trust 68
+hall         108 deals   43 ok   6 edge | hones deal  68 t7 | aggre broke   0 t2 | soft BAD   -3 t4 | bluff deal  34 t7 | analy deal  84 t6
+ferry        108 deals   33 ok   9 edge | hones deal  52 t7 | aggre deal  52 t7 | soft deal  26 t3 | bluff deal  52 t7 | analy deal  52 t7
+loan          81 deals   20 ok   6 edge | hones deal  61 t6 | aggre deal  74 t6 | soft deal  34 t5 | bluff deal  61 t7 | analy deal  61 t7
+quarry        81 deals   24 ok   4 edge | hones deal  59 t4 | aggre BAD  -30 t4 | soft deal  50 t2 | bluff BAD  -59 t3 | analy deal  48 t5
+clinic       108 deals   43 ok   7 edge | hones deal  71 t8 | aggre deal  76 t8 | soft deal  51 t4 | bluff deal  71 t8 | analy deal  71 t7
+rooms         81 deals   42 ok   8 edge | hones deal  35 t10 | aggre deal  13 t10 | soft deal  13 t9 | bluff storm   0 t3 | analy deal   2 t10
+pier          81 deals   15 ok   4 edge | hones deal   5 t12 | aggre BAD  -130 t11 | soft BAD  -130 t11 | bluff BAD  -105 t11 | analy deal  30 t12
+strike       108 deals   43 ok  17 edge | hones deal  78 t10 | aggre deal  25 t12 | soft deal  58 t8 | bluff deal  78 t8 | analy deal  64 t10
+crates        81 deals   26 ok   5 edge | hones deal  37 t5 | aggre deal  86 t4 | soft deal  46 t3 | bluff deal  51 t4 | analy deal  54 t5
+barley       144 deals   42 ok   6 edge | hones deal  59 t7 | aggre deal  32 t7 | soft BAD  -22 t3 | bluff deal  14 t6 | analy deal  59 t8
+vote         108 deals   63 ok  45 edge | hones deal  54 t11 | aggre storm   0 t8 | soft deal  58 t12 | bluff deal  65 t7 | analy deal  31 t12
+fog          108 deals   38 ok   7 edge | hones deal  84 t11 | aggre deal  86 t8 | soft BAD   -2 t11 | bluff BAD   -2 t11 | analy deal  32 t11
+drawing       81 deals   29 ok   7 edge | hones deal  40 t11 | aggre storm   0 t7 | soft deal  35 t9 | bluff deal  68 t10 | analy deal  35 t11
+gale          81 deals   28 ok  10 edge | hones deal  65 t5 | aggre deal  93 t3 | soft deal  65 t3 | bluff deal  46 t10 | analy deal  65 t5
+harbour      324 deals  149 ok  27 edge | hones deal  67 t12 | aggre deal  85 t12 | soft deal  33 t12 | bluff deal  67 t11 | analy deal  67 t12
+honest      deals 100%  own share 55  bad 0  joint 95%  best in 6  trust 71
+aggressive  deals 75%  own share 29  bad 2  joint 91%  best in 7  trust 40
+soft        deals 100%  own share 22  bad 4  joint 91%  best in 0  trust 70
+bluffing    deals 94%  own share 32  bad 3  joint 89%  best in 5  trust 52
+analytical  deals 100%  own share 50  bad 0  joint 93%  best in 4  trust 67
 ```
 
 ## 600 random one-to-one deals with random people
@@ -60,13 +60,26 @@ sharp low   hones 56  aggre 45  soft 41  bluff 50  analy 58  ultim 23  naggi 45 
 "mixed" picks a style at random for each table.
 
 ```
-honest      share  54 deals 15.0 bad 0.0 trust 79 gossip 0.0 | purse 5.6 wall 10.0 people 8.0 freedom 5.0 | shared 60
-aggressive  share  37 deals 11.0 bad 1.9 trust 37 gossip 0.0 | purse 9.0 wall 1.9 people 6.7 freedom 5.0 | higher 60
-soft        share  24 deals 14.0 bad 3.0 trust 78 gossip 0.0 | purse 3.0 wall 4.0 people 7.0 freedom 4.9 | higher 60
-bluffing    share  41 deals 13.8 bad 1.3 trust 41 gossip 6.0 | purse 4.4 wall 5.5 people 7.9 freedom 4.0 | shared 39, higher 21
-analytical  share  45 deals 16.0 bad 1.0 trust 80 gossip 0.0 | purse 6.1 wall 8.0 people 9.0 freedom 1.0 | company 60
-mixed       share  40 deals 14.0 bad 1.2 trust 63 gossip 1.6 | purse 5.7 wall 6.1 people 6.9 freedom 4.1 | higher 13, shared 23, kept 7, lost 11, company 5, hollow 1
-{ shared: 122, higher: 154, company: 65, kept: 7, lost: 11, hollow: 1 }
+honest      share  53 deals 15.0 bad 0.0 trust 80 gossip 0.0 | purse 5.7 wall 9.5 people 6.7 freedom 6.0 | kept 60
+aggressive  share  26 deals 11.3 bad 3.0 trust 43 gossip 0.0 | purse 9.0 wall 1.0 people 4.8 freedom 3.3 | lost 30, higher 30
+soft        share  27 deals 16.0 bad 3.0 trust 84 gossip 0.0 | purse 3.0 wall 7.0 people 7.0 freedom 3.0 | company 60
+bluffing    share  27 deals 13.1 bad 3.0 trust 40 gossip 6.0 | purse 7.6 wall 3.3 people 1.8 freedom 4.1 | lost 47, hollow 4, shared 9
+analytical  share  54 deals 16.0 bad 0.0 trust 80 gossip 0.0 | purse 6.1 wall 9.0 people 7.0 freedom 6.0 | kept 60
+mixed       share  39 deals 15.0 bad 1.9 trust 68 gossip 1.5 | purse 6.0 wall 6.4 people 6.7 freedom 3.9 | higher 16, lost 8, shared 12, company 16, kept 8
+{ kept: 128, lost: 85, higher: 46, company: 76, hollow: 4, shared: 21 }
 ```
 
 Made with `node tools/measure.js`, `node tools/random.js 600` and `node tools/seasons.js 60`.
+
+
+## Do the group tables leave enough moves?
+
+Each group table, 60 different starting moods, five ways of playing. The number after the name is how many moves the table allows; "time" is how often moves ran out; the last number is the average share.
+
+```
+strike   18 hones deal:60 t11 69 | aggre deal:59,time:1 t11 45 | soft deal:60 t10 65 | bluff deal:60 t10 67 | analy deal:51,time:9 t13 53
+vote     14 hones deal:56,time:4 t10 47 | aggre deal:50,storm:10 t10 59 | soft deal:60 t10 64 | bluff deal:59,time:1 t9 62 | analy deal:56,time:4 t11 51
+fog      12 hones deal:50,time:10 t11 70 | aggre deal:57,time:2,storm:1 t9 41 | soft deal:59,time:1 t9 54 | bluff deal:45,storm:6,time:9 t10 26 | analy deal:57,time:3 t10 61
+gale     11 hones deal:57,time:3 t6 57 | aggre deal:60 t3 93 | soft deal:60 t3 67 | bluff deal:55,time:5 t7 44 | analy deal:42,time:18 t5 46
+harbour  16 hones deal:58,time:2 t11 76 | aggre deal:60 t11 93 | soft deal:60 t12 48 | bluff deal:60 t11 69 | analy deal:59,time:1 t12 72
+```

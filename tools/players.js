@@ -1,6 +1,6 @@
 // Five ways to negotiate. Each uses only what a person at the table can see: their own values, what was said, and the offers.
 import { packs, same, swing } from '../src/rules/deal.js';
-import { act, seems, openIssues, live, refused, agreedTo, offersLeft, openPack } from '../src/rules/table.js';
+import { act, seems, openIssues, live, refused, agreedTo, offersLeft, openPack, asksLeft } from '../src/rules/table.js';
 const ALL = (s) => { const k = [s.pub.unlocked.length, s.facts.length, s.pub.lost.length, s.cost].join(':'); if (s._k !== k) { s._k = k; s._all = packs(openIssues(s)).map((p) => ({ p, u: seems(s, p) })).sort((a, b) => b.u - a.u); } return s._all; };
 // What you would guess they want, from public sense, what they told you and what they asked for.
 function theirs(s, id, trustWords) {
@@ -18,7 +18,7 @@ const issues = (s) => s.pub.issues.map((i) => i.id), bySwing = (s) => issues(s).
 const span = (s, k) => s.you.limit + (ALL(s)[0].u - s.you.limit) * k;
 const facts = (s) => s.scn.parties.flatMap((p) => (p.facts || []).map((f) => ({ f, who: p.who })));
 function haggle(s, from, to, o = {}) { // slide from one ambition to another as time runs out
-  const n = (s.way.fade ? 5 : s.way.sea ? 6 : s.way.rival ? 7 : s.way.hush ? 7 : s.scn.turns) - (o.head || 0), k = Math.min(1, Math.max(0, (s.pub.turn - (o.head || 0)) / Math.max(1, n - 1))), floor = span(s, from + (to - from) * k ** (o.curve || 1)), t = offered(s);
+  const n = (s.way.fade ? 5 : s.way.sea ? 6 : s.way.rival ? 5 : s.way.hush ? 7 : s.scn.turns) - (o.head || 0), k = Math.min(1, Math.max(0, (s.pub.turn - (o.head || 0)) / Math.max(1, n - 1))), floor = span(s, from + (to - from) * k ** (o.curve || 1)), t = offered(s);
   if (t && t.u >= floor - 0.5) return { t: 'accept', to: t.id }; if (ending(s) && t && t.u > s.you.limit) return { t: 'accept', to: t.id };
   let pack = best(s, floor, o.trust), d = 0; while (!pack && d++ < 12) pack = best(s, floor - d * 3, o.trust); if (!pack || seems(s, pack) < s.you.limit) return t && t.u > s.you.limit ? { t: 'accept', to: t.id } : { t: 'wait' }; return { t: 'offer', pack };
 }
@@ -61,7 +61,7 @@ const DEALS = ['offer', 'final', 'two'];
 export function choose(s, style, m) {
   let x = special(s, style, m) || (PLAYERS[style] || SHORTCUTS[style])(s, m); const P = live(s)[0], t = offered(s);
   if (DEALS.includes(x.t) && offersLeft(s) < 1) x = t && t.u > s.you.limit && (s.left < 3 || t.u > span(s, 0.4)) ? { t: 'accept', to: t.id } : s.left > 1 ? { t: 'wait' } : { t: 'walk' };
-  if (s.way.fade && s.pub.turn > 3 && ['ask', 'fact', 'tell'].includes(x.t)) x = haggle(s, 0.6, 0.15, { head: 3, trust: true }); if (s.way.point && x.t === 'ask') x = { t: 'alt' }; if (DEALS.includes(x.t) && x.t !== 'two' && !openPack(s, x.pack)) x = { t: 'wait' };
+  if (s.way.fade && s.pub.turn > 3 && ['ask', 'fact', 'tell'].includes(x.t)) x = haggle(s, 0.6, 0.15, { head: 3, trust: true }); if (['ask', 'alt', 'fact'].includes(x.t) && asksLeft(s) < 1) x = haggle(s, 0.75, 0.2, { head: 1, trust: true }); if (s.way.point && x.t === 'ask') x = { t: 'alt' }; if (DEALS.includes(x.t) && x.t !== 'two' && !openPack(s, x.pack)) x = { t: 'wait' };
   if (s.way.shuttle && DEALS.includes(x.t) && !x.to) { const L = live(s); x.to = (L.find((q) => agreedTo(s, q.id, x.pack)) ? L.find((q) => !agreedTo(s, q.id, x.pack)) : L[s.pub.turn % L.length])?.id || P.id; }
   if (s.way.paper && x.t === 'accept' && CAREFUL[style] && !s.read) x = { t: 'read' }; if (x.t !== 'read' && x.t !== 'accept') s.read = false;
   if (x.t === 'piece' && Object.keys(s.pub.locked).length === s.pub.issues.length - 1 && seems(s, { ...s.pub.locked, [x.issue]: x.option }) < s.you.limit) x = s.left > 2 ? { t: 'wait' } : { t: 'walk' };
