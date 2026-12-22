@@ -3,7 +3,7 @@
 const ANY = {
   heard: ["Good to know.", "I'll keep that in mind."], doubt: ["So you say.", "Everyone tells me that."], caught: ["That isn't true, and I happen to know it."],
   altworry: ["I'd rather it didn't come to that."], altpity: ["Then we both need this."], altshrug: ["That's your affair."],
-  fill: ["All right. Let me try something else."], wait: ["I can wait as long as you can."],
+  fill: ["All right. Let me try something else."], wait: ["I can wait as long as you can.", "Well?", "I'm still here."],
   yield: ["Fine. Have it."], cannot: ["Then go. I can't do that, not at any price."], stand: ["Then I'm sorry. Not on those terms."],
   dodge: ["Let's not get into that.", "I'd sooner talk about the offer."], high: ["{I} matters more to me than anything else here."], mid: ["{I} matters, among other things."], low: ["{I}? I could go either way."],
   altstrong: ["I have other places to be if this fails."], altweak: ["Without this I'm in trouble. There."], altfair: ["I'd manage. Not happily."],
